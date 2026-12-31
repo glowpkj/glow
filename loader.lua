@@ -27,6 +27,7 @@ local ok, err = pcall(function()
     local UI = fetchModule("library/ui.lua")
     assert(type(UI) == "table" and UI.Gui and UI.Content,
         "[Glow] UI library failed to initialize")
+    print(("[Glow] UI Library Version: v%s"):format(tostring(UI.Version or "unknown")))
 
     if not selected then
         local title = UI.Content:FindFirstChild("BrandTitle")
