@@ -23,12 +23,16 @@ local function findCharacterActions()
     return actions
 end
 
+local nextZIndex = 20
 local function create(className, props, parent)
     local object = Instance.new(className)
     if object:IsA("GuiObject") then
-        object.ZIndex = 20
+        nextZIndex += 1
+        object.ZIndex = nextZIndex
     end
-    for key, value in pairs(props) do object[key] = value end
+    for key, value in pairs(props) do
+        if key ~= "ZIndex" then object[key] = value end
+    end
     object.Parent = parent
     return object
 end
