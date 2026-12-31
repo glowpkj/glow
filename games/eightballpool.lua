@@ -138,41 +138,91 @@ end
 local function project(position)
     local camera = Workspace.CurrentCamera
     if not camera then return nil end
-    local point, visible = camera:WorldToViewportPoint(position)
+    -- Drawing coordinates include the Roblox GUI inset; WorldToScreenPoint matches them.
+    local point, visible = camera:WorldToScreenPoint(position)
     if not visible or point.Z <= 0 then return nil end
     return Vector2.new(point.X, point.Y)
 end
 
 local function getCueDirection()
-    -- Prefer measured white-ball motion; camera direction is only a fallback estimate.
+    -- Use the actual mouse aim ray on the table plane, not camera forward.
+    local white = state.balls[0]
+    if not white or not white.part then return nil end
+
+    local mouse = Player:GetMouse()
+    local hit = mouse and mouse.Hit
+    if hit then
+        local origin = white.part.Position
+        local target = hit.Position
+        local direction = Vector3.new(target.X - origin.X, 0, target.Z - origin.Z)
+        if direction.Magnitude > 0.05 then
+            return direction.Unit
+        end
+    end
+
+    -- While a shot is moving, use measured motion as a fallback.
     if state.whiteDirection and state.whiteSpeed > 0.15 then
         return state.whiteDirection
     end
-    local camera = Workspace.CurrentCamera
-    if not camera then return nil end
-    local look = camera.CFrame.LookVector
-    local horizontal = Vector3.new(look.X, 0, look.Z)
-    if horizontal.Magnitude < 0.001 then return nil end
-    return horizontal.Unit
+    return nil
+end
+
+local function setLine(line, fromWorld, toWorld)
+    if not line then return end
+    local a, b = project(fromWorld), project(toWorld)
+    if a and b then
+        line.From = a
+        line.To = b
+        line.Visible = true
+    else
+        line.Visible = false
+    end
 end
 
 local function drawTrajectory()
     if not state.trajectory or not state.enabled then
-        if state.trajectoryLine then state.trajectoryLine.Visible = false end
-        if state.collisionLine then state.collisionLine.Visible = false end
+        for _, line in ipairs({state.trajectoryLine, state.collisionLine, state.objectLine, state.cueDeflectionLine}) do
+            if line then line.Visible = false end
+        end
         return
     end
+
     local white = state.balls[0]
     local direction = getCueDirection()
-    if not white or not white.part or not direction then return end
+    if not white or not white.part or not direction then
+        for _, line in ipairs({state.trajectoryLine, state.collisionLine, state.objectLine, state.cueDeflectionLine}) do
+            if line then line.Visible = false end
+        end
+        return
+    end
 
     local origin = white.part.Position
-    local length = 14
-    local endpoint = origin + direction * length
-    local from2D, to2D = project(origin), project(endpoint)
-    if not from2D or not to2D then
-        if state.trajectoryLine then state.trajectoryLine.Visible = false end
-        return
+    local radius = math.max(white.part.Size.X, white.part.Size.Z) * 0.5
+    local maxDistance = 30
+    local nearest, nearestAlong, nearestNormal
+
+    -- Find the first ball whose collision circle intersects the projected cue path.
+    for id, data in pairs(state.balls) do
+        if id ~= 0 and data.part and data.part.Parent then
+            local offset = data.part.Position - origin
+            local planar = Vector3.new(offset.X, 0, offset.Z)
+            local along = planar:Dot(direction)
+            local perpendicularVector = planar - direction * along
+            local combinedRadius = radius + math.max(data.part.Size.X, data.part.Size.Z) * 0.5
+            local perpendicular = perpendicularVector.Magnitude
+
+            if along > 0 and along < maxDistance and perpendicular <= combinedRadius then
+                local contactAlong = along - math.sqrt(math.max(combinedRadius * combinedRadius - perpendicular * perpendicular, 0))
+                if contactAlong >= 0 and (not nearestAlong or contactAlong < nearestAlong) then
+                    nearest = data
+                    nearestAlong = contactAlong
+                    local cueContact = origin + direction * contactAlong
+                    local targetCenter = data.part.Position
+                    local normal = Vector3.new(targetCenter.X - cueContact.X, 0, targetCenter.Z - cueContact.Z)
+                    if normal.Magnitude > 0.001 then nearestNormal = normal.Unit end
+                end
+            end
+        end
     end
 
     if not state.trajectoryLine then
@@ -182,52 +232,61 @@ local function drawTrajectory()
             state.trajectoryLine.Color = Color3.fromRGB(90,220,160)
         end
     end
-    if state.trajectoryLine then
-        state.trajectoryLine.From = from2D
-        state.trajectoryLine.To = to2D
-        state.trajectoryLine.Visible = true
-    end
-
-    -- Estimate first ball contact using a 2D swept-circle test in the table plane.
-    local nearest, nearestAlong
-    for id, data in pairs(state.balls) do
-        if id ~= 0 and data.part then
-            local offset = data.part.Position - origin
-            local planar = Vector3.new(offset.X, 0, offset.Z)
-            local along = planar:Dot(direction)
-            local perpendicular = (planar - direction * along).Magnitude
-            if along > 0 and perpendicular <= BALL_RADIUS * 2.15 then
-                if not nearestAlong or along < nearestAlong then
-                    nearest, nearestAlong = data, along
-                end
-            end
+    if not state.objectLine then
+        state.objectLine = makeDrawing("Line")
+        if state.objectLine then
+            state.objectLine.Thickness = 2
+            state.objectLine.Color = Color3.fromRGB(255,190,90)
         end
     end
-
-    if not state.collisions then
-        if state.collisionLine then state.collisionLine.Visible = false end
-        return
+    if not state.cueDeflectionLine then
+        state.cueDeflectionLine = makeDrawing("Line")
+        if state.cueDeflectionLine then
+            state.cueDeflectionLine.Thickness = 1.5
+            state.cueDeflectionLine.Color = Color3.fromRGB(100,175,255)
+        end
     end
-
     if not state.collisionLine then
-        state.collisionLine = makeDrawing("Line")
+        state.collisionLine = makeDrawing("Circle")
         if state.collisionLine then
+            state.collisionLine.Radius = 7
             state.collisionLine.Thickness = 2
             state.collisionLine.Color = Color3.fromRGB(255,190,90)
         end
     end
 
-    if nearest and state.collisionLine then
-        local contact = project(nearest.part.Position)
-        if contact then
-            state.collisionLine.From = contact
-            state.collisionLine.To = project(nearest.part.Position + direction * 4) or contact
-            state.collisionLine.Visible = true
+    local planeY = origin.Y
+    if nearest and nearestNormal and nearestAlong then
+        local cueContact = origin + direction * nearestAlong
+        local targetPosition = nearest.part.Position
+        local objectDirection = nearestNormal
+
+        setLine(state.trajectoryLine, origin, cueContact)
+        setLine(state.objectLine, targetPosition, targetPosition + objectDirection * 9)
+
+        -- Equal-mass, frictionless 2D collision approximation.
+        local normalSpeed = direction:Dot(objectDirection)
+        local cueRemainder = direction - objectDirection * normalSpeed
+        if cueRemainder.Magnitude > 0.08 then
+            setLine(state.cueDeflectionLine, cueContact, cueContact + cueRemainder.Unit * 6)
         else
-            state.collisionLine.Visible = false
+            state.cueDeflectionLine.Visible = false
         end
-    elseif state.collisionLine then
-        state.collisionLine.Visible = false
+
+        if state.collisionLine then
+            local marker = project(targetPosition)
+            if marker then
+                state.collisionLine.Position = marker
+                state.collisionLine.Visible = state.collisions
+            else
+                state.collisionLine.Visible = false
+            end
+        end
+    else
+        setLine(state.trajectoryLine, origin, origin + direction * maxDistance)
+        if state.objectLine then state.objectLine.Visible = false end
+        if state.cueDeflectionLine then state.cueDeflectionLine.Visible = false end
+        if state.collisionLine then state.collisionLine.Visible = false end
     end
 end
 
