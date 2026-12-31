@@ -96,6 +96,32 @@ Content.BackgroundTransparency = 1
 Content.ZIndex = 10
 Content.Parent = Main
 
+local BrandTitle = Instance.new("TextLabel")
+BrandTitle.Name = "BrandTitle"
+BrandTitle.Position = UDim2.fromOffset(22, 15)
+BrandTitle.Size = UDim2.new(1, -44, 0, 25)
+BrandTitle.BackgroundTransparency = 1
+BrandTitle.Text = "GLOW"
+BrandTitle.TextColor3 = COLORS.White
+BrandTitle.TextSize = 17
+BrandTitle.Font = Enum.Font.GothamSemibold
+BrandTitle.TextXAlignment = Enum.TextXAlignment.Left
+BrandTitle.ZIndex = 20
+BrandTitle.Parent = Content
+
+local BrandSubtitle = Instance.new("TextLabel")
+BrandSubtitle.Name = "BrandSubtitle"
+BrandSubtitle.Position = UDim2.fromOffset(22, 43)
+BrandSubtitle.Size = UDim2.new(1, -44, 0, 20)
+BrandSubtitle.BackgroundTransparency = 1
+BrandSubtitle.Text = "Workspace"
+BrandSubtitle.TextColor3 = COLORS.Muted
+BrandSubtitle.TextSize = 11
+BrandSubtitle.Font = Enum.Font.Gotham
+BrandSubtitle.TextXAlignment = Enum.TextXAlignment.Left
+BrandSubtitle.ZIndex = 20
+BrandSubtitle.Parent = Content
+
 local DragZone = Instance.new("TextButton")
 DragZone.Name = "DragZone"
 DragZone.AnchorPoint = Vector2.new(0.5, 0)
