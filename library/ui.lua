@@ -235,3 +235,18 @@ function UI.CreateWindow(options)
 end
 
 return UI
+
+--// LIBRARY EXPORT
+-- Expose the existing V5 interface so the loader and game modules can
+-- mount game-specific controls without replacing or rebuilding the frontend.
+State.Gui = Gui
+State.Main = Main
+State.Content = Content
+State.Controls = Controls
+State.Destroy = function()
+    if Gui and Gui.Parent then
+        Gui:Destroy()
+    end
+end
+
+return State
