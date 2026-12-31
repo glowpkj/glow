@@ -54,7 +54,7 @@ Gui.Name = GUI_NAME
 Gui.ResetOnSpawn = false
 Gui.IgnoreGuiInset = true
 Gui.DisplayOrder = 999999
-Gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 Gui.Parent = parent
 State.gui = Gui
 
