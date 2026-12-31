@@ -54,7 +54,7 @@ Gui.Name = GUI_NAME
 Gui.ResetOnSpawn = false
 Gui.IgnoreGuiInset = true
 Gui.DisplayOrder = 999999
-Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 Gui.Parent = parent
 State.gui = Gui
 
@@ -80,7 +80,7 @@ Main.BackgroundColor3 = COLORS.Background
 Main.BorderSizePixel = 0
 Main.ClipsDescendants = true
 Main.GroupTransparency = 1
-Main.ZIndex = 10
+Main.ZIndex = 1
 Main.Parent = Gui
 round(Main, 15)
 
@@ -93,7 +93,7 @@ Content.Name = "Content"
 Content.Position = UDim2.fromOffset(0, 40)
 Content.Size = UDim2.new(1, 0, 1, -40)
 Content.BackgroundTransparency = 1
-Content.ZIndex = 11
+Content.ZIndex = 10
 Content.Parent = Main
 
 local DragZone = Instance.new("TextButton")
