@@ -4,7 +4,7 @@
 local BASE_URL = "https://raw.githubusercontent.com/glowpkj/glow/main"
 
 local function fetchModule(path)
-    local response = game:HttpGet(BASE_URL .. "/" .. path .. "?v=2")
+    local response = game:HttpGet(BASE_URL .. "/" .. path .. "?v=3")
     local chunk, compileError = loadstring(response)
     assert(chunk, ("[Glow] Compile error in %s: %s"):format(path, tostring(compileError)))
     return chunk()
