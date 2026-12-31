@@ -204,6 +204,11 @@ local function drawTrajectory()
         end
     end
 
+    if not state.collisions then
+        if state.collisionLine then state.collisionLine.Visible = false end
+        return
+    end
+
     if not state.collisionLine then
         state.collisionLine = makeDrawing("Line")
         if state.collisionLine then
