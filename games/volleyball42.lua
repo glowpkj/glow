@@ -25,6 +25,9 @@ end
 
 local function create(className, props, parent)
     local object = Instance.new(className)
+    if object:IsA("GuiObject") then
+        object.ZIndex = 20
+    end
     for key, value in pairs(props) do object[key] = value end
     object.Parent = parent
     return object
