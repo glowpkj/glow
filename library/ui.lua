@@ -2,6 +2,8 @@
 --// Rounded panel, hover drag handle, minimize-to-square, maximize, smooth open/close.
 --// Exports: Gui, Main, Content, Destroy()
 
+local VERSION = "5.1.0"
+
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TS = game:GetService("TweenService")
@@ -319,6 +321,7 @@ local opening = tween(Scale, {Scale = 1}, TweenInfo.new(0.68, Enum.EasingStyle.B
 opening.Completed:Wait()
 if not destroyed then transitioning = false end
 
+State.Version = VERSION
 State.Gui = Gui
 State.Main = Main
 State.Content = Content
