@@ -9,6 +9,11 @@ local GAME_MODULES = {
         module = "games/eightballpool.lua",
     },
 
+    [2753915549] = {
+        name = "Blox Fruits",
+        module = "games/bloxfruits.lua",
+    },
+
     -- Add each future game here:
     -- [PLACE_ID] = { name = "Game name", module = "games/module.lua" },
 }
